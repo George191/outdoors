@@ -1,0 +1,15 @@
+{
+  "name": "xiangye-outdoors",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first outdoor tracking MVP with offline maps, route weather alerts, and team location.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "openepi-client": "^2.0.0"
+  }
+}

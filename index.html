@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fc4c02">
+    <title>向野</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/src/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button" id="syncWeatherButton" aria-label="同步天气" title="同步天气">
+          <span class="icon">R</span>
+        </button>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">向野</span>
+        </div>
+        <button class="icon-button" id="downloadMapButton" aria-label="下载离线地图" title="下载离线地图">
+          <span class="icon">D</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="view active" id="view-feed" data-view="feed" aria-labelledby="feed-title">
+          <div class="feed-hero">
+            <div>
+              <p class="eyebrow">今日路线</p>
+              <h1 id="feed-title">灵山北线</h1>
+              <p class="hero-meta">
+                <span id="heroDistance">18.6 km</span>
+                <span id="heroGain">+1240 m</span>
+                <span id="heroWeather">天气同步中</span>
+              </p>
+            </div>
+            <button class="primary-action" data-tab-target="record">开始</button>
+          </div>
+
+          <div class="metric-strip" aria-label="路线指标">
+            <div>
+              <span>耗电目标</span>
+              <strong>6.5%/h</strong>
+            </div>
+            <div>
+              <span>离线图</span>
+              <strong id="offlineStatus">未下载</strong>
+            </div>
+            <div>
+              <span>队员</span>
+              <strong id="teamCount">3 在线</strong>
+            </div>
+          </div>
+
+          <article class="activity-card">
+            <div class="card-avatar">向</div>
+            <div class="card-body">
+              <div class="card-head">
+                <strong>路线天气预警</strong>
+                <span id="weatherUpdated">刚刚</span>
+              </div>
+              <p id="topWeatherAlert">正在计算轨迹分段天气</p>
+              <div class="risk-timeline" id="riskTimeline" aria-label="天气风险时间线"></div>
+            </div>
+          </article>
+
+          <article class="activity-card">
+            <div class="card-avatar orange">队</div>
+            <div class="card-body">
+              <div class="card-head">
+                <strong>队伍位置</strong>
+                <span id="teamUpdated">实时</span>
+              </div>
+              <div class="team-preview" id="teamPreview"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-route" data-view="route" aria-labelledby="route-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">轨迹</p>
+              <h2 id="route-title">离线地图与路线</h2>
+            </div>
+            <label class="file-chip">
+              <input type="file" id="gpxInput" accept=".gpx,application/gpx+xml">
+              导入 GPX
+            </label>
+          </div>
+
+          <div class="location-search">
+            <input id="locationSearchInput" type="search" value="灵山" aria-label="搜索地点">
+            <button id="locationSearchButton">定位</button>
+          </div>
+
+          <div class="map-frame route-map">
+            <canvas id="mapCanvas" width="720" height="900" aria-label="轨迹地图"></canvas>
+            <div class="map-overlay top-left">
+              <span>离线包</span>
+              <strong id="mapPackLabel">未缓存</strong>
+            </div>
+            <div class="map-overlay bottom-right">
+              <span>偏航</span>
+              <strong id="offRouteLabel">0 m</strong>
+            </div>
+          </div>
+
+          <div class="route-stats">
+            <div>
+              <span>距离</span>
+              <strong id="routeDistance">18.6</strong>
+              <small>km</small>
+            </div>
+            <div>
+              <span>爬升</span>
+              <strong id="routeGain">1240</strong>
+              <small>m</small>
+            </div>
+            <div>
+              <span>最高</span>
+              <strong id="routeHigh">2212</strong>
+              <small>m</small>
+            </div>
+            <div>
+              <span>最低</span>
+              <strong id="routeLow">1150</strong>
+              <small>m</small>
+            </div>
+            <div>
+              <span>最陡</span>
+              <strong id="routeSteepest">0</strong>
+              <small>%</small>
+            </div>
+            <div>
+              <span>坡降</span>
+              <strong id="routeDescent">0</strong>
+              <small>m</small>
+            </div>
+          </div>
+
+          <div class="terrain-panel">
+            <div class="panel-head">
+              <strong>高程与坡度</strong>
+              <span id="terrainStatus">轨迹高程</span>
+            </div>
+            <canvas id="elevationCanvas" width="720" height="260" aria-label="高程坡度剖面"></canvas>
+            <div class="slope-list" id="slopeList"></div>
+          </div>
+
+          <div class="weather-panel">
+            <div class="panel-head">
+              <strong>分段天气</strong>
+              <label class="stepper">
+                提前
+                <input id="alertLeadInput" type="number" min="1" max="12" value="3">
+                小时
+              </label>
+            </div>
+            <div class="segment-list" id="segmentList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-record" data-view="record" aria-labelledby="record-title">
+          <div class="record-stage">
+            <p class="eyebrow">记录</p>
+            <h2 id="record-title">户外活动</h2>
+            <div class="sport-picker" id="sportPicker" role="tablist" aria-label="运动类型">
+              <button class="sport active" data-sport="hike">徒步</button>
+              <button class="sport" data-sport="run">跑步</button>
+              <button class="sport" data-sport="ride">骑行</button>
+              <button class="sport" data-sport="ski">滑雪</button>
+            </div>
+            <div class="record-dial">
+              <span id="recordTime">00:00:00</span>
+              <strong id="recordDistance">0.00 km</strong>
+              <small id="recordPace">-- /km</small>
+            </div>
+            <button class="record-button" id="recordButton">开始记录</button>
+          </div>
+
+          <div class="record-grid">
+            <div>
+              <span>速度</span>
+              <strong id="recordSpeed">0.0</strong>
+              <small>km/h</small>
+            </div>
+            <div>
+              <span>海拔</span>
+              <strong id="recordElevation">1860</strong>
+              <small>m</small>
+            </div>
+            <div>
+              <span>采样</span>
+              <strong id="recordSample">智能</strong>
+              <small>省电</small>
+            </div>
+          </div>
+
+          <button class="secondary-action" id="exportGpxButton">导出 GPX</button>
+        </section>
+
+        <section class="view" id="view-team" data-view="team" aria-labelledby="team-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">组队</p>
+              <h2 id="team-title">队伍位置</h2>
+            </div>
+            <button class="ghost-button" id="createTeamButton">创建</button>
+          </div>
+
+          <div class="join-row">
+            <input id="teamCodeInput" type="text" value="XY-2606" aria-label="队伍邀请码">
+            <button id="joinTeamButton">加入</button>
+          </div>
+
+          <div class="map-frame team-map">
+            <canvas id="teamCanvas" width="720" height="720" aria-label="队员位置地图"></canvas>
+          </div>
+
+          <div class="member-list" id="memberList"></div>
+        </section>
+
+        <section class="view" id="view-profile" data-view="profile" aria-labelledby="profile-title">
+          <div class="profile-head">
+            <div class="profile-avatar">向</div>
+            <div>
+              <p class="eyebrow">我的</p>
+              <h2 id="profile-title">向野记录</h2>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div>
+              <span>本周</span>
+              <strong>42.8</strong>
+              <small>km</small>
+            </div>
+            <div>
+              <span>累计</span>
+              <strong>316</strong>
+              <small>km</small>
+            </div>
+            <div>
+              <span>路线</span>
+              <strong>12</strong>
+              <small>条</small>
+            </div>
+          </div>
+
+          <div class="settings-list">
+            <label>
+              <span>低耗电定位</span>
+              <input type="checkbox" id="batteryModeToggle" checked>
+            </label>
+            <label>
+              <span>偏航提醒</span>
+              <input type="checkbox" id="offRouteToggle" checked>
+            </label>
+            <label>
+              <span>队伍位置共享</span>
+              <input type="checkbox" id="shareLocationToggle" checked>
+            </label>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="主导航">
+        <button class="tab active" data-tab-target="feed" aria-label="动态">
+          <span class="tab-icon">H</span>
+          <span>动态</span>
+        </button>
+        <button class="tab" data-tab-target="route" aria-label="路线">
+          <span class="tab-icon">M</span>
+          <span>路线</span>
+        </button>
+        <button class="tab record-tab" data-tab-target="record" aria-label="记录">
+          <span class="tab-icon">R</span>
+          <span>记录</span>
+        </button>
+        <button class="tab" data-tab-target="team" aria-label="组队">
+          <span class="tab-icon">T</span>
+          <span>组队</span>
+        </button>
+        <button class="tab" data-tab-target="profile" aria-label="我的">
+          <span class="tab-icon">P</span>
+          <span>我的</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/src/app.js" type="module"></script>
+  </body>
+</html>
