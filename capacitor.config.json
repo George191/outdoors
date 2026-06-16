@@ -1,0 +1,15 @@
+{
+  "appId": "com.xiangye.outdoors",
+  "appName": "向野",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#f6f7f9"
+    }
+  }
+}

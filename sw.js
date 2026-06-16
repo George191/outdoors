@@ -1,9 +1,10 @@
-const CACHE_NAME = "xiangye-v1";
+const CACHE_NAME = "xiangye-v4";
 const CORE_ASSETS = [
   "/",
   "/index.html",
   "/src/styles.css",
   "/src/app.js",
+  "/node_modules/three/build/three.module.js",
   "/manifest.webmanifest",
   "/assets/icon.svg"
 ];
